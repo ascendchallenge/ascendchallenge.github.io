@@ -1,0 +1,28 @@
+/* node tests/chat.test.js */
+const { parse } = require('../js/chat.js'), assert = require('assert'), T = '2026-12-29';
+const v = (t, vals, x = {}) => { const r = parse(t, T); assert.deepStrictEqual(r.vals, vals, `${t} -> ${JSON.stringify(r)}`); for (const k in x) assert.deepStrictEqual(r[k], x[k], `${t} ${k} -> ${JSON.stringify(r)}`); };
+v('de cintura tengo 82', { waist: [82] }, { kind: 'measure', date: null });
+v('Mira, de cintura tengo 82,5, agrégalo', { waist: [82.5] });
+v('tengo 82 cm de cintura y 20 mm de pliegue', { waist: [82], fold: [20] });
+v('cintura 82, 81,6 y 81,8', { waist: [82, 81.6, 81.8] });
+v('cintura 82 cm, 81.6 cm y 81.8 cm; pliegue 20 19 19,5', { waist: [82, 81.6, 81.8], fold: [20, 19, 19.5] });
+v('19,9 % de grasa y 62 kg de masa sin grasa', { bf: [19.9], ffm: [62] });
+v('grasa 19.9 masa libre de grasa 62 peso 77.4', { bf: [19.9], ffm: [62], weight: [77.4] });
+v('ayer mi cintura fue ochenta y dos coma cinco', { waist: [82.5] }, { date: '2026-12-28' });
+v('el 14 de diciembre tenía 19,9 por ciento de grasa', { bf: [19.9] }, { date: '2026-12-14' });
+v('medición inicial del 5/1/2027: cintura 84', { waist: [84] }, { date: '2027-01-05', phase: 'inicial' });
+v('grasa visceral 8 y cintura 84', { waist: [84] });
+v('me tomé tres lecturas de cintura: 82 81 83', { waist: [82, 81, 83] });
+v('peso 78', { weight: [78] });
+v('mi meta es llegar a 16 % de grasa', { bf: [16] }, { kind: 'goal' });
+v('quiero bajar 3 cm de cintura', { waist: [3] }, { kind: 'goal', rel: { waist: -1 } });
+v('quiero bajar la cintura a 80', { waist: [80] }, { kind: 'goal', rel: {} });
+v('cintura 820', { waist: [820] }, { odd: ['waist'] });
+const a = (t, x) => { const r = parse(t, T); assert.strictEqual(r.kind, 'activity', t + JSON.stringify(r)); for (const k in x) assert.strictEqual(r[k], x[k], `${t} ${JSON.stringify(r)}`); };
+a('corrí un 5K el 20 de diciembre', { key: 'RUN_3_LT10', date: '2026-12-20' });
+a('voy a correr la media maratón de Salinas el 1 de mayo', { key: 'RUN_HALF', date: '2027-05-01' });
+a('hice un trail de 15 km ayer', { key: 'TRAIL_GT10', date: '2026-12-28' });
+a('subí al Cotopaxi', { key: 'MON_CUMBRE_AVANZADA' });
+const k = (t, x) => assert.strictEqual(parse(t, T).kind, x, t + JSON.stringify(parse(t, T)));
+k('¿cuántos puntos tengo?', 'points'); k('¿cómo voy?', 'points'); k('cuánto falta para el corte?', 'cut'); k('hola', 'help'); k('81,6', 'number'); k('81,6 y 82', 'number'); k('ayer', 'when'); k('asdf', 'none'); k('mi cintura', 'key');
+console.log('chat: pruebas correctas');

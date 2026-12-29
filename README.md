@@ -32,7 +32,9 @@ La misma app también corre como artefacto de Claude, con su propia base.
 | `js/cloud.js` | Conexión con Supabase: clave del grupo, registros y archivos |
 | `js/config.js` | Dirección y clave pública de la base |
 | `supabase/setup.sql` | Tablas, permisos y carpeta privada de archivos |
-| `js/importer.js` | Lectura de informes PDF o capturas |
+| `js/importer.js` | Lectura de informes PDF o capturas, en el mismo dispositivo |
+| `vendor/ocr` | Lector de texto en imágenes (Tesseract, licencia Apache 2.0) |
+| `js/install.js` | Tutorial para agregarla al teléfono |
 | `js/charts.js` | Gráficas y figura corporal |
 | `js/app.js` | Pantallas y formularios. Las fechas del reto están en `DEFAULTS` |
 | `tests/rules.test.js` | Casos de prueba del reglamento: `node tests/rules.test.js` |

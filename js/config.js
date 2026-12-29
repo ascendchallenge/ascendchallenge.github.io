@@ -5,6 +5,6 @@ window.ASCEND = {
   url: 'https://qhsvadqdpoymojditeqz.supabase.co',
   key: 'sb_publishable_z_A4M9ZGRaJYdrW3_TjhPQ_HJHTgWkC',
   user: 'abnerguaranda@users.noreply.github.com',
-  app: 'https://abnerguaranda.github.io/ascend-challenge/',
+  app: 'https://ascendchallenge.github.io/',
   live: true,
 };

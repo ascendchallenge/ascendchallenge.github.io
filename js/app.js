@@ -237,7 +237,7 @@ async function filmStart() { film.stop?.(); film.stop = null; const c = $('#film
 /* ---------- instalar en el teléfono ---------- */
 const LIVE = window.ASCEND || {}, standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const installNote = () => LIVE.live ? (store?.mode === 'cloud' ? '' : `La app se instala desde <a href="${h(LIVE.app)}" target="_blank" rel="noopener">su enlace en GitHub</a>.`) : 'Podrás seguir estos pasos cuando la app esté en su enlace de GitHub.';
-const installCard = () => standalone() ? '' : `<section class="card instc">${orb('phone')}<span class="g"><b>Ponla como app en tu teléfono</b><small>Te guiamos paso a paso para tener su botón en la pantalla de inicio.${installNote() ? ' ' + installNote() : ''}</small></span>${btn('Ver cómo', 'dlg:install', 'soft')}</section>`;
+const installCard = () => `<section class="card instc">${orb('phone')}<span class="g"><b>Cómo agregarla como app en tu iPhone</b><small>${standalone() ? 'Ya la tienes instalada aquí. Úsalo para ayudar a los demás.' : 'Tutorial de cinco pasos para tener su botón en la pantalla de inicio. También sirve en Android.'}${installNote() ? ' ' + installNote() : ''}</small></span>${btn('Ver cómo', 'dlg:install')}</section>`;
 
 const VIEWS = {
   inicio() {
@@ -484,7 +484,7 @@ function openDlg(name, arg, vals) {
   d.after?.();
 }
 const closeDlg = () => { S.dlg = null; if (dlg.open) dlg.close(); };
-dlg.addEventListener('cancel', e => { if (!S.me) e.preventDefault(); }); dlg.addEventListener('close', () => { S.dlg = null; if (!S.me) openDlg('who'); });
+dlg.addEventListener('cancel', e => { if (!S.me && S.status !== 'key') e.preventDefault(); }); dlg.addEventListener('close', () => { S.dlg = null; if (!S.me && S.status !== 'key') openDlg('who'); });
 let files = [];
 const nv = id => { const e = document.getElementById(id), v = e?.value.trim(); return v ? parseFloat(v.replace(',', '.')) : null; };
 /* Lectura oficial: informe con la grasa del medio; mediana en cintura y pliegue */
@@ -526,9 +526,9 @@ async function importFile(file) {
   const msg = $('#m-msg'), say = t => { msg.hidden = false; msg.innerHTML = t; }; say('<p class="s">Leyendo el informe…</p>'); files.push(file);
   const slot = [0, 1, 2].find(i => ['weight', 'bf', 'ffm'].every(k => nv('m-' + k + i) == null)) ?? 2;
   try {
-    const r = await Importer.read(file); if (!dlg.open || !$('#m-msg')) return; fill(slot, r.data);
-    const got = Object.keys(r.data).filter(k => k !== 'date' && k !== 'src').length, u = r.image && URL.createObjectURL(r.image);
-    say(`<p>${got >= 3 ? `Se llenó la lectura ${slot + 1}. Compara con el informe antes de guardar.` : 'No se pudieron leer los datos del archivo. Míralo aquí y cópialos.'}</p>${reader && r.image && got < 3 ? `<div class="row" style="margin:10px 0">${btn('Leer con Claude', 'claude', 'sm line')}<small>Envía esta imagen a Claude con tu cuenta.</small></div>` : ''}${u ? `<details ${got < 3 ? 'open' : ''}><summary>Ver el informe</summary><img src="${u}" alt="Informe cargado" style="width:100%;border-radius:14px"></details>` : ''}`);
+    const r = await Importer.read(file, t => say(`<p class="s">${t}</p>`)); if (!dlg.open || !$('#m-msg')) return; fill(slot, r.data);
+    const got = Object.keys(r.data).filter(k => k !== 'date' && k !== 'src').length, d = r.data, miss = [['weight', 'peso'], ['bf', '% de grasa'], ['ffm', 'masa libre de grasa']].filter(([k]) => d[k] == null).map(x => x[1]), odd = !miss.length && Math.abs(d.weight * (1 - d.bf / 100) - d.ffm) > .15, u = r.image && URL.createObjectURL(r.image);
+    say(`<p>${odd ? 'Se llenaron los datos, pero no cuadran entre sí: un número pudo leerse mal. Compáralos con el informe.' : !miss.length ? `Se llenó la lectura ${slot + 1}. Compara con el informe antes de guardar.` : got ? `Se llenó una parte. Falta: ${miss.join(', ')}. Míralo aquí y complétalo.` : 'No se pudieron leer los datos del archivo. Míralo aquí y cópialos.'}</p>${reader && r.image && miss.length ? `<div class="row" style="margin:10px 0">${btn('Leer con Claude', 'claude', 'sm line')}<small>Envía esta imagen a Claude con tu cuenta.</small></div>` : ''}${u ? `<details ${miss.length || odd ? 'open' : ''}><summary>Ver el informe</summary><img src="${u}" alt="Informe cargado" style="width:100%;border-radius:14px"></details>` : ''}`);
     importFile.img = r.image; importFile.slot = slot;
   } catch (e) { say(`<p class="err">${h(e.message || 'No se pudo leer el archivo.')} Puedes escribir los datos a mano.</p>`); }
 }
@@ -655,9 +655,9 @@ function render() {
   $('#nav').innerHTML = NAV.map(([k, t, i]) => `<button ${k === 'perfil' ? 'class="deskonly"' : ''} data-act="go:${k}" ${S.view === k ? 'aria-current="page"' : ''}>${ic(i)}<span>${t}</span></button>`).join('');
   document.body.classList.toggle('gate', S.status === 'key');
   if (S.status === 'key') {
-    if ($('#key')) return; if (dlg.open) closeDlg();
+    if ($('#key')) return; if (dlg.open && S.dlg?.name !== 'install') closeDlg();
 const made = setupCode(), box = (id, t, ac) => `<label class="w">${t}<input id="${id}" type="password" autocomplete="${ac}" required ${made ? 'minlength="12" maxlength="72"' : ''}></label>`;
-    main.innerHTML = `<section class="card lockc"><svg class="logo" viewBox="0 0 786 106" role="img" aria-label="ASCEND"><use href="#logo" width="786" height="106"/></svg><h1>${made ? 'Crea la clave del grupo' : 'Entra al reto'}</h1><p>${made ? 'Es la clave que usarán los cuatro para entrar. Elige una frase larga que puedan recordar y guárdala: solo se crea una vez.' : 'Escribe la clave del grupo. Este dispositivo la recuerda y no la vuelve a pedir.'}</p><form id="key" class="form"><input type="text" name="username" autocomplete="username" value="ascend" hidden>${box('k-key', made ? 'Clave nueva, mínimo 12 caracteres' : 'Clave del grupo', made ? 'new-password' : 'current-password')}${made ? box('k-key2', 'Escríbela otra vez', 'new-password') : ''}<p id="ferr" class="err w" role="alert"></p><button class="btn w">${made ? 'Crear y entrar' : 'Entrar'}</button></form>${made ? '' : '<p class="s">¿No la tienes? Pídela en el grupo.</p>'}</section>`; return;
+    main.innerHTML = `<section class="card lockc"><svg class="logo" viewBox="0 0 786 106" role="img" aria-label="ASCEND"><use href="#logo" width="786" height="106"/></svg><h1>${made ? 'Crea la clave del grupo' : 'Entra al reto'}</h1><p>${made ? 'Es la clave que usarán los cuatro para entrar. Elige una frase larga que puedan recordar y guárdala: solo se crea una vez.' : 'Escribe la clave del grupo. Este dispositivo la recuerda y no la vuelve a pedir.'}</p><form id="key" class="form"><input type="text" name="username" autocomplete="username" value="ascend" hidden>${box('k-key', made ? 'Clave nueva, mínimo 12 caracteres' : 'Clave del grupo', made ? 'new-password' : 'current-password')}${made ? box('k-key2', 'Escríbela otra vez', 'new-password') : ''}<p id="ferr" class="err w" role="alert"></p><button class="btn w">${made ? 'Crear y entrar' : 'Entrar'}</button></form>${made ? '' : `<p class="s">¿No la tienes? Pídela en el grupo.</p>${btn('Cómo agregarla como app en tu iPhone', 'dlg:install', 'sm line')}`}</section>`; return;
   }
   if (S.status === 'loading' && LIVE.url && !S.me) { main.innerHTML = '<h1>ASCEND Challenge</h1><p class="s" style="margin-top:10px">Abriendo los datos del reto…</p>'; return; }
   if (!S.me || !person(S.me)) { S.me = null; if (!dlg.open) openDlg('who'); return; }

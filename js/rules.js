@@ -7,8 +7,8 @@
   };
   /* Reglas de trabajo de la v1.1 que faltan ratificar 4/4. Si alguien vota no, `back` devuelve el valor de la v1.0. */
   const PROPOSALS = [
-    { id: 'calibracion', title: 'Calibración corporal', text: 'Topes de 6 pp de grasa y 5 cm de cintura. Cada kg de masa libre de grasa perdido, después de 0,5 kg de tolerancia, resta 4 puntos.', back: {} },
-    { id: 'pliegue10', title: 'Tope del pliegue a 10 mm', text: 'Cada mm reducido vale 1,5 puntos. Antes eran 2,5 con tope de 6 mm.', back: { foldPerMm: 2.5 } },
+    { id: 'calibracion', title: 'Cómo se llega a 15 puntos en grasa, masa sin grasa y cintura', text: 'Bajar 6 puntos porcentuales de grasa, conservar la masa sin grasa y reducir 5 cm de cintura dan 15 puntos cada uno.', back: {} },
+    { id: 'pliegue10', title: 'Cómo se llega a 15 puntos en el pliegue abdominal', text: 'Cada mm que baja vale 1,5 puntos y con 10 mm se llega a 15. Antes eran 2,5 puntos por mm y se llegaba con 6 mm.', back: { foldPerMm: 2.5 } },
     { id: 'lecturas', title: 'Tres lecturas en la inicial y la final', text: 'En bioimpedancia vale completo el informe con la grasa del medio. En cintura y pliegue vale la mediana. Con menos de tres lecturas no puntúa.', back: { readings: 1 } },
     { id: 'abandono', title: 'Expedición iniciada y abandonada por seguridad: 1 punto', text: 'Si la salida empezó y hubo que regresar, suma 1 punto. Se trabaja como que ocupa uno de los dos cupos de su categoría.', back: { abandonPoints: 0 } },
     { id: 'apnea', title: 'Cada salida de apnea es independiente', text: 'Aunque sean parte del mismo viaje. Solo puntúan dos por categoría.', back: {} },

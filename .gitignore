@@ -7,3 +7,4 @@ ascend-*.json
 node_modules/
 .DS_Store
 !icons/*.png
+!img/*.jpg

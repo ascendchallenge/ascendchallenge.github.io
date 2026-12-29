@@ -336,7 +336,7 @@ const evBody = e => `<img class="hero5" src="${evPhoto(e)}" alt="" width="720" h
 function eventsView() {
   const all = upcoming(), kinds = [...new Set(all.map(evGrp))], k = kinds.includes(S.evKind) ? S.evKind : '', l = all.filter(e => !k || evGrp(e) === k), later = EV.filter(e => e.date > cfg().finalDate).sort((a, b) => a.date.localeCompare(b.date));
   const months = [...new Set(l.map(e => e.date.slice(0, 7)))];
-  return `<section class="card"><h2>${l.length} ${l.length === 1 ? 'competencia' : 'competencias'} hasta el ${day(cfg().finalDate)}</h2><p class="s" style="margin:6px 0 14px">Desliza hacia la derecha y toca una tarjeta para ver distancias, precio e inscripción.</p>
+  return `<section class="card"><h2>${l.length} ${l.length === 1 ? 'competencia' : 'competencias'} hasta el ${day(cfg().finalDate)}</h2><p class="s" style="margin:6px 0 14px">Solo las cercanas: Quito, la Costa y Baños. Desliza hacia la derecha y toca una tarjeta para ver distancias, precio e inscripción.</p>
     <div class="chips wrap5" role="group" aria-label="Filtrar por deporte">${[['', 'Todas'], ...kinds.map(x => [x, x])].map(x => `<button data-act="evKind:${x[0]}" aria-pressed="${x[0] === k}" class="${x[0] === k ? 'on' : ''}">${h(x[1])}</button>`).join('')}</div>
     ${months.map(m => `<h3 class="mo5">${new Date(+m.slice(0, 4), m.slice(5) - 1, 1).toLocaleDateString('es-EC', { month: 'long', year: 'numeric' })}</h3>${rail(l.filter(e => e.date.startsWith(m)).map(evTile), 'Competencias del mes')}`).join('') || empty('No hay competencias cargadas por ahora.')}
     <div class="row" style="margin-top:14px">${btn('Agregar una que no está', 'dlg:activity', 'soft', 'plus')}</div></section>

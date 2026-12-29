@@ -35,7 +35,7 @@ eq('Bruto 29', [big.raw, big.points, big.excess], [29, 25, 4]);
 eq('Pendiente no consume cupo', sum([{ ...k5('2027-01-01'), eligible: false }, k5('2027-01-10'), k5('2027-02-10')]), 4);
 eq('Orden por fecha', R.sport([k5('2027-03-10'), k5('2027-01-10')]).rows.map(r => r.ordinal), [1, 2]);
 
-const P = R.paramsFor(['pliegue10', 'abandono']);
+const P = { ...R.BASE, foldPerMm: 2.5, abandonPoints: 0 };
 eq('Pliegue -10', f({ fold: 10 }).fold, 15); eq('Pliegue -11', f({ fold: 9 }).fold, 15);
 eq('v1.0 pliegue 3 mm', R.body(ini, { ...ini, fold: 17 }, P).fold, 7.5); 
 const ab = [ev('MON_CUMBRE_AVANZADA', '2027-02-01', { outcome: 'abandoned' })];
@@ -46,14 +46,14 @@ eq('Abandono con cupos usados', R.sport([mc('2027-01-10'), mc('2027-01-20'), ab[
 eq('Abandono ocupa cupo', R.sport([{ ...ab[0], date: '2027-01-01' }, mc('2027-01-10'), mc('2027-01-20')]).points, 6);
 eq('Abandono solo expediciones', R.sport([ev('RUN_HALF', '2027-02-01', { outcome: 'abandoned' })]).points, 0);
 eq('Empate', R.rank([{ total: 50 }, { total: 60 }, { total: 60 }, { total: null }]).map(x => [x.pos, x.tie]), [[3, false], [1, true], [1, true], [null, false]]);
-const V0 = R.paramsFor(['desempate']), two = [{ total: 80, raw: 25 }, { total: 80, raw: 26 }, { total: 70, raw: 40 }];
+const V0 = { ...R.BASE, tiebreak: false }, two = [{ total: 80, raw: 25 }, { total: 80, raw: 26 }, { total: 70, raw: 40 }];
 eq('Empate sin desempate', R.rank(two, V0).map(x => x.pos), [1, 1, 3]);
 eq('Desempate por deporte bruto', R.rank(two).map(x => [x.pos, x.tie]), [[2, false], [1, false], [3, false]]);
 eq('Empate que persiste', R.rank([{ total: 80, raw: 26 }, { total: 80, raw: 26 }]).map(x => x.tie), [true, true]);
 const bia = l => R.officialBia(l.map((bf, i) => ({ bf, weight: 70 + i }))), rd = (n, k = n) => ({ readings: { bia: Array(n).fill({ bf: 20 }), waist: Array(k).fill(80), fold: Array(k).fill(20) } });
 eq('Informe de la mediana', bia([20.6, 19.7, 19.9]), { bf: 19.9, weight: 72 }); eq('Mediana repetida: el primero', bia([20.6, 19.9, 19.9]), { bf: 19.9, weight: 71 });
-eq('Lecturas', [R.readingsOk(rd(3)), R.readingsOk(rd(2)), R.readingsOk(rd(3, 2)), R.readingsOk({}), R.readingsOk(rd(1), R.paramsFor(['lecturas']))], [true, false, false, false, true]);
-eq('Eventos previos', [R.paramsFor().priorEvents, R.paramsFor([], ['previos']).priorEvents], [false, true]);
+eq('Lecturas', [R.readingsOk(rd(3)), R.readingsOk(rd(2)), R.readingsOk(rd(3, 2)), R.readingsOk({}), R.readingsOk(rd(1), { ...R.BASE, readings: 1 })], [true, false, false, false, true]);
+eq('Eventos previos', [R.paramsFor().priorEvents, R.paramsFor(['deportivo']).priorEvents], [false, true]);
 eq('Mediana', [R.median([20.4, 19.9, 20.1]), R.median([20, 21]), R.median([])], [20.1, 20.5, null]);
 const pc = (now, d) => R.pace(20, now, 16, '2027-01-05', d, '2027-05-01').state;
 eq('Ritmo', [pc(18, '2027-03-04'), pc(19.8, '2027-03-04'), pc(20.5, '2027-03-04'), pc(16, '2027-03-04')], ['ok', 'behind', 'away', 'done']);

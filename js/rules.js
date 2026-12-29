@@ -5,16 +5,10 @@
     ffmTolerance: 0.5, ffmPerKg: 4, bodyCap: 75, sportCap: 25, maxRepeats: 2, abandonPoints: 1, tiebreak: true, readings: 3, priorEvents: false,
     bfRanges: [[12, 15], [15, 12], [18, 8], [Infinity, 4]],
   };
-  /* Reglas de trabajo de la v1.1 que faltan ratificar 4/4. Si alguien vota no, `back` devuelve el valor de la v1.0. */
+  /* Dos acuerdos para votar 4/4. Cada uno reúne sus reglas de la v1.1; su contenido se muestra completo antes del voto. */
   const PROPOSALS = [
-    { id: 'calibracion', title: 'Cómo se llega a 15 puntos en grasa, masa sin grasa y cintura', text: 'Bajar 6 puntos porcentuales de grasa, conservar la masa sin grasa y reducir 5 cm de cintura dan 15 puntos cada uno.', back: {} },
-    { id: 'pliegue10', title: 'Cómo se llega a 15 puntos en el pliegue abdominal', text: 'Cada mm que baja vale 1,5 puntos y con 10 mm se llega a 15. Antes eran 2,5 puntos por mm y se llegaba con 6 mm.', back: { foldPerMm: 2.5 } },
-    { id: 'lecturas', title: 'Tres lecturas en la inicial y la final', text: 'En bioimpedancia vale completo el informe con la grasa del medio. En cintura y pliegue vale la mediana. Con menos de tres lecturas no puntúa.', back: { readings: 1 } },
-    { id: 'abandono', title: 'Expedición iniciada y abandonada por seguridad: 1 punto', text: 'Si la salida empezó y hubo que regresar, suma 1 punto. Se trabaja como que ocupa uno de los dos cupos de su categoría.', back: { abandonPoints: 0 } },
-    { id: 'apnea', title: 'Cada salida de apnea es independiente', text: 'Aunque sean parte del mismo viaje. Solo puntúan dos por categoría.', back: {} },
-    { id: 'desempate', title: 'Desempate por deporte', text: 'Si dos totales quedan iguales, va primero quien tenga más puntos deportivos brutos, contando lo que pasó de 25. Si siguen iguales, deciden actividades extra que no suman al total.', back: { tiebreak: false } },
-    { id: 'retiro', title: 'Retiro', text: 'Quien se retira pierde, queda sin posición y paga su parte. No frena el resultado de los demás.', back: {} },
-    { id: 'previos', title: 'Eventos ya realizados desde el 14 de diciembre', text: 'Los que ocurrieron antes de tener esta app valen si los cuatro los aprueban, aunque voten después. Hasta que los cuatro acepten esta regla, no puntúan.', back: {}, optIn: { priorEvents: true } },
+    { id: 'corporal', title: 'Indicadores de medición corporal' },
+    { id: 'deportivo', title: 'Indicadores deportivos', optIn: { priorEvents: true } },
   ];
   const num = v => typeof v === 'number' && Number.isFinite(v);
   const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
@@ -22,8 +16,9 @@
   const clean = v => Math.round(v * 1e9) / 1e9;
   const clamp = (v, max) => Math.max(0, Math.min(max, v));
 
-  function paramsFor(rejected = [], approved = []) {
-    return PROPOSALS.reduce((a, p) => ({ ...a, ...(rejected.includes(p.id) ? p.back : {}), ...(p.optIn && approved.includes(p.id) ? p.optIn : {}) }), { ...BASE });
+  /* Los eventos anteriores a la app solo cuentan cuando los cuatro aprueban el acuerdo deportivo. */
+  function paramsFor(approved = []) {
+    return PROPOSALS.reduce((o, p) => ({ ...o, ...(p.optIn && approved.includes(p.id) ? p.optIn : {}) }), { ...BASE });
   }
   function bfRange(bf, P = BASE) { return P.bfRanges.find(([max]) => bf <= max)[1]; }
 

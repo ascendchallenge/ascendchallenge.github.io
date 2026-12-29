@@ -35,7 +35,8 @@ La misma app también corre como artefacto de Claude, con su propia base.
 | `js/importer.js` | Lectura de informes PDF o capturas, en el mismo dispositivo |
 | `vendor/ocr` | Lector de texto en imágenes (Tesseract, licencia Apache 2.0) |
 | `js/install.js` | Tutorial para agregarla al teléfono |
-| `js/charts.js` | Gráficas y figura corporal |
+| `js/charts.js` | Gráficas de tendencia |
+| `js/figure.js` | Figura del cuerpo con la forma de cada persona |
 | `js/app.js` | Pantallas y formularios. Las fechas del reto están en `DEFAULTS` |
 | `tests/rules.test.js` | Casos de prueba del reglamento: `node tests/rules.test.js` |
 

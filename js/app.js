@@ -407,7 +407,7 @@ const GUIDE = {
 };
 
 const VIEWS = {
-  conoce() { const k = S.part || 'reto'; return { title: 'Conoce el reto', sub: 'De qué va, qué se mide y cómo se gana cada punto.', html: `<div class="card bare">${tabs(k, 'conoce', PARTS)}</div>${GUIDE[k]()}${nextPart(k)}` }; },
+  conoce() { const k = S.part || 'reto'; return { title: 'Conoce el reto', sub: 'De qué va, qué se mide y cómo se gana cada punto.', html: `<div class="card bare">${tabs(k, 'conoce', PARTS)}<div class="row" style="margin-top:12px">${btn('Ver la bienvenida', 'dlg:bienvenida', 'sm soft')}</div></div>${GUIDE[k]()}${nextPart(k)}` }; },
   inicio() {
     const p = person(S.me), c = cfg(), all = standings(), r = all.find(x => x.p.id === S.me), t = todo(S.me), sc = r.b.sc, T = r.t, total = Rules.r2((sc?.total || 0) + T.sum), m = r.b.latest, wait = T.list.filter(a => a.stage === 'wait'), top = Math.max(...all.map(x => (x.b.sc?.total || 0) + x.t.sum));
     const G = goalPoints(r.b.ini || r.b.base, p.goals || {}), ev = upcoming().slice(0, 10);
@@ -663,12 +663,41 @@ const DLG = {
       ${field('r-link', 'O pega un enlace (opcional)', r.link, { w: 1, type: 'url', x: 'placeholder="https://"', hint: 'Resultados oficiales, Strava o registro GPS' })}<p class="err w" id="ferr" role="alert"></p><div class="w"><button class="btn">Enviar a revisión</button></div></form>` };
   },
 };
+/* ---------- bienvenida: primera entrada, y desde "Conoce el reto" cuando quieran ---------- */
+const WIND = () => { const q = params(); return [['Reducir grasa', `${fmt(q.bfPerPp)} puntos por cada punto porcentual que bajes. Bajar de 22 % a 16 % da los 15.`], ['Rango final de grasa', 'Según con cuánto termines: hasta 12 % da 15, hasta 15 % da 12, hasta 18 % da 8 y más de 18 % da 4.'], ['Conservar masa sin grasa', 'Si no pierdes más de 0,5 kg, ganas los 15 completos. Aquí entra el músculo.'], ['Reducir cintura', `${fmt(q.waistPerCm)} puntos por cada centímetro. Bajar 5 cm da los 15.`], ['Reducir pliegue', `${fmt(q.foldPerMm)} puntos por cada milímetro. Bajar 10 mm da los 15.`]]; };
+function slides() {
+  const c = cfg(), im = f => `<img class="wbg" src="img/${f}.jpg" alt="">`;
+  return [
+    `${im('trail-2')}<div class="wv">${TROPHY}</div><h2>${h(person(S.me).name)}, te damos la bienvenida al reto ASCEND</h2><p>Kevin, Ricardo, Alexis y Abner. Cuatro amigos, 100 puntos y un vuelo a Río de Janeiro.</p>`,
+    `<div class="wv"><div class="w100"><div style="flex:75"><b class="num">75</b><span>Cuerpo</span></div><div style="flex:25"><b class="num">25</b><span>Deportes</span></div></div></div><h2>Gana quien sume más puntos, de 100 posibles</h2><p>75 salen de cómo cambia tu cuerpo y 25 de las competencias que hagas hasta el ${fullDate(c.finalDate)}${c.finalSet ? '' : ', fecha todavía provisional'}.</p>`,
+    `<div class="wv w5">${WIND().map((x, i) => `<button data-act="wind:${i}" aria-pressed="${!i}"><b>${x[0]}</b><span class="num">15</span></button>`).join('')}</div><h2>El cuerpo: cinco indicadores de 15 puntos</h2><p class="wx" id="wind" aria-live="polite">${WIND()[0][1]}</p><small>Toca cada indicador para ver cómo se gana.</small>`,
+    `<div class="wv wt">${[['Primera oficial', `${day(c.initFrom)} al ${day(c.initTo)}`, 'Tu punto de partida'], ['Controles', 'Cuando quieras', 'Para ver cómo vas'], ['Final', day(c.finalDate), c.finalSet ? 'Se cierran los puntos' : 'Fecha provisional. Se cierran los puntos']].map((x, i) => `<div style="--i:${i}"><i></i><b>${x[0]}</b><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('')}</div><h2>Se compara tu primera medición con la última</h2><p>La grasa y la masa sin grasa salen del informe RENPHO. La cintura se mide con cinta y el pliegue con plicómetro. En la primera y la última se toman tres lecturas y vale la del medio.</p>`,
+    `${im('ciudad-1')}<div class="wv wl">${[[2, '5K, trekking'], [3, '10K, triatlón sprint'], [5, 'Media maratón, Cotopaxi'], [10, 'Maratón, Chimborazo'], [15, 'Ironman']].map((x, i) => `<div style="--h:${20 + x[0] * 5}%;--i:${i}"><i><b class="num">${x[0]}</b></i><small>${x[1]}</small></div>`).join('')}</div><h2>Los deportes: más exigente, más puntos</h2><p>Cada categoría suma hasta dos veces y el máximo total es 25. Quedar entre los tres primeros da puntos extra. Si tu deporte no está en la lista, lo deciden entre los cuatro.</p>`,
+    `<div class="wv wp">${[['flag', 'Propones la competencia'], ['group', 'Los cuatro la aprueban'], ['cam', 'Subes tu foto'], ['check', 'Alguien la revisa y suma']].map((x, i) => `<div style="--i:${i}">${orb(x[0])}<b>${x[1]}</b></div>`).join('')}</div><h2>Para que una competencia cuente</h2><p>Los cuatro ven las mediciones, los retos y los puntos de todos. Sin foto, los puntos quedan por confirmar.</p>`,
+    `<div class="wv">${orb('plane', 'xl')}<div class="wz"><div><small>Quien gana paga</small><b class="num">$0</b></div><div><small>Los otros tres</small><b class="num">$${Math.round(c.flight / 3)}</b><small>cada uno, además de su vuelo</small></div></div></div><h2>El premio: tu vuelo a Río</h2><p>El viaje es del ${day(c.tripFrom)} al ${day(c.tripTo)}. El valor está por confirmar. Quien se retira pierde y paga su parte.</p>`,
+    `${im('ciudad-3')}<div class="wv w3">${[['check', 'Vota los dos acuerdos', 'go:reglas'], ['up', 'Elige tu objetivo', 'go:meta'], ['flag', 'Mira las competencias', 'evGo']].map((x, i) => `<button data-act="wgo:${x[2]}">${orb(x[0])}<b>${i + 1}. ${x[1]}</b>${ic('next')}</button>`).join('')}</div><h2>Ya puedes empezar</h2><p>Estos son tus tres primeros pasos. Puedes volver a ver esta bienvenida en Conoce el reto.</p>`,
+  ];
+}
+DLG.bienvenida = () => {
+  const l = slides();
+  return { t: 'Bienvenida al reto', cls: 'welc', after: welStart, b: `<div class="wtop"><div class="wdots" aria-hidden="true">${l.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><button class="link" data-act="wend">Saltar</button></div>
+    <div class="wtrack" id="wtrack" tabindex="0" aria-label="Bienvenida, desliza para avanzar">${l.map((x, i) => `<section class="wsl ${i ? '' : 'on'}" aria-label="${i + 1} de ${l.length}">${x}</section>`).join('')}</div>
+    <div class="wnav"><button class="btn soft" data-act="wmove:-1" id="wprev" hidden>Atrás</button><button class="btn" data-act="wmove:1" id="wnext">Siguiente</button></div>` };
+};
+function welStart() {
+  const t = $('#wtrack'), sl = [...t.children], dots = [...$('.wdots').children]; mem.set('bienvenida', '1'); S.wi = 0;
+  const mark = i => { if (i === S.wi) return; S.wi = i; sl.forEach((x, j) => { x.classList.toggle('on', j === i); x.inert = j !== i; }); dots.forEach((x, j) => x.classList.toggle('on', j <= i)); $('#wprev').hidden = !i; $('#wnext').textContent = i === sl.length - 1 ? 'Entrar a la app' : 'Siguiente'; };
+  sl.forEach((x, j) => { x.inert = !!j; }); t.scrollLeft = 0; t.focus({ preventScroll: true });
+  t.addEventListener('scroll', () => mark(Math.max(0, Math.min(sl.length - 1, Math.round(t.scrollLeft / t.clientWidth)))), { passive: true });
+}
+/* Se abre sola una vez por dispositivo, también a quienes ya habían entrado */
+const welcome = () => { if (S.me && S.status !== 'loading' && S.status !== 'key' && !mem.get('bienvenida') && !dlg.open) openDlg('bienvenida'); };
 DLG.event = id => { const e = EV.find(x => x.id === id); return e && { t: h(e.name), b: evBody(e) }; };
 DLG.cut = () => { const c = cfg(); return { t: 'Fecha de corte', b: `<form id="fx" class="form"><p class="w s">Es el día de la última valoración y del cierre de puntos. Al cambiarla se actualiza en toda la app para los cuatro.</p>${field('x-date', 'Fecha de corte', c.finalDate, { type: 'date', req: 1, x: `min="${c.initTo}" max="${c.tripFrom}"` })}<label class="chk w"><input type="checkbox" id="x-set" ${c.finalSet ? 'checked' : ''}><span>Los cuatro ya la confirmamos</span></label><p class="err w" id="ferr" role="alert"></p><div class="row w"><button class="btn">Guardar fecha</button></div></form>` }; };
 function openDlg(name, arg, vals) {
   S.fromEv = null; S.evAsk = false;
   const d = DLG[name](arg); if (!d) return; S.dlg = { name, arg };
-  dlg.className = d.wide ? 'wide' : '';
+  dlg.className = d.cls || (d.wide ? 'wide' : '');
   dlg.innerHTML = `<div class="dh"><h2 id="dt">${d.t}</h2>${name === 'who' && !S.me ? '' : `<button class="x" data-act="close" aria-label="Cerrar">${ic('x')}</button>`}</div><div class="db">${d.b}</div>`;
   if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; files = [];
   if (vals) for (const [k, v] of vals) { const e = document.getElementById(k); if (e && e.type !== 'file') { if (e.type === 'checkbox') e.checked = v; else e.value = v; if (k === 'a-disc') actInfo(); } }
@@ -773,7 +802,10 @@ const SUBMIT = {
 const armed = (el, t) => { if (el.dataset.arm) return true; el.dataset.arm = 1; el.textContent = t; setTimeout(() => { if (el.isConnected) { delete el.dataset.arm; } }, 5000); return false; };
 const ACT = {
   go(v) { S.view = v; if (v === 'meta') S.meta = null; S.ma = S.mb = null; if (v === 'cuerpo') S.who = S.me; if (v === 'perfil') { S.prof = S.me; S.film = false; } closeDlg(); render(); scrollTo(0, 0); }, dlg: (n, a) => openDlg(n, a), close: closeDlg,
-  me(id) { S.me = id; S.who = id; mem.set('me', id); closeDlg(); render(); scrollTo(0, 0); }, who(id) { S.who = id; S.ma = S.mb = null; render(); }, prof(id) { S.view = 'perfil'; S.prof = id; S.film = false; S.pa = S.pb = S.ang = S.ma = S.mb = null; closeDlg(); render(); scrollTo(0, 0); }, mreal(v) { S.mreal = v === '1'; render(); }, playMorph(id) { const r = document.querySelector('[data-morph]'); if (!r) return; const t0 = performance.now(), go = () => { if (!r.isConnected) return; const t = Math.min(1, (performance.now() - t0) / 2200); r.value = t * 100; const q = morphPair(id); $('#mfig').innerHTML = morphFig(q, t); if (t < 1) requestAnimationFrame(go); }; go(); },
+  me(id) { S.me = id; S.who = id; mem.set('me', id); closeDlg(); render(); scrollTo(0, 0); welcome(); },
+  wmove(n) { const t = $('#wtrack'), to = S.wi + +n; if (to >= t.children.length) return ACT.wend(); t.scrollTo({ left: to * t.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+  wend() { mem.set('intro', '1'); closeDlg(); render(); scrollTo(0, 0); }, wgo(a, b) { mem.set('intro', '1'); closeDlg(); ACT[a](b); },
+  wind(i) { document.querySelectorAll('.w5 button').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); $('#wind').textContent = WIND()[i][1]; }, who(id) { S.who = id; S.ma = S.mb = null; render(); }, prof(id) { S.view = 'perfil'; S.prof = id; S.film = false; S.pa = S.pb = S.ang = S.ma = S.mb = null; closeDlg(); render(); scrollTo(0, 0); }, mreal(v) { S.mreal = v === '1'; render(); }, playMorph(id) { const r = document.querySelector('[data-morph]'); if (!r) return; const t0 = performance.now(), go = () => { if (!r.isConnected) return; const t = Math.min(1, (performance.now() - t0) / 2200); r.value = t * 100; const q = morphPair(id); $('#mfig').innerHTML = morphFig(q, t); if (t < 1) requestAnimationFrame(go); }; go(); },
   see(id) { S.ma = S.mb = null; S.who = id; S.view = 'cuerpo'; render(); scrollTo(0, 0); },
   bodyMode(v) { S.bodyMode = v; render(); }, metric(v) { S.metric = v; render(); }, cmp(v) { S.cmp = v; render(); }, filter(v) { S.filter = v; render(); }, tab(v) { S.tab = v; render(); }, lvl(v) { S.lvl = v; render(); }, guideOf(v) { S.guide = v; render(); }, simTab(v) { S.simTab = v; render(); }, side(v) { S.side = v; render(); }, zone(v) { S.zone = v; render(); },
   reg() { S.tab = 'registro'; S.filter = 'todos'; ACT.go('retos'); }, level(n) { S.lvl = n; ACT.guide(); },
@@ -864,6 +896,7 @@ const made = setupCode(), box = (id, t, ac) => `<label class="w">${t}<input id="
   }
   if (S.status === 'loading' && LIVE.url && !S.me) { main.innerHTML = '<h1>ASCEND Challenge</h1><p class="s" style="margin-top:10px">Abriendo los datos del reto…</p>'; return; }
   if (!S.me || !person(S.me)) { S.me = null; if (!dlg.open) openDlg('who'); return; }
+  welcome();
   const N = todo(S.me).length, v = VIEWS[S.view](), warn = { loading: 'Cargando los datos…', slow: 'Los datos tardan en llegar. Lo que ves puede estar desactualizado.', error: 'Se perdió la conexión con los datos. Vuelve a abrir la app.', offline: 'Sin conexión. Lo que ves puede estar desactualizado.' }[S.status];
   main.innerHTML = `<div class="top"><div><svg class="logo" viewBox="0 0 786 106" role="img" aria-label="ASCEND"><use href="#logo" width="786" height="106"/></svg><h1>${v.title}</h1><p class="s" style="margin-top:6px">${v.sub}</p></div>${v.act || ''}<div class="tools"><button class="x bell" data-act="dlg:notes" aria-label="Notificaciones: ${N} pendientes">${ic('bell')}${N ? `<i class="num">${N}</i>` : ''}</button><button class="mebtn" data-act="go:perfil" aria-label="Tu perfil">${av(person(S.me))}${person(S.me).photo ? '' : `<i>${ic('cam')}</i>`}</button></div></div>${warn ? `<p class="note" style="margin-bottom:16px">${warn}</p>` : ''}${store?.mode === 'local' && S.view === 'inicio' ? '<p class="note" style="margin-bottom:16px">Modo local: lo que registres queda solo en este navegador.</p>' : ''}<div class="grid">${v.html}</div>`;
   v.after?.(); charts(); main.querySelectorAll('.chips').forEach(c => { const b = c.querySelector('[aria-pressed=true]'); if (b && c.scrollWidth > c.clientWidth) c.scrollLeft = b.offsetLeft - c.offsetLeft - 40; });

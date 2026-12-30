@@ -211,7 +211,7 @@ dialog.welc{width:min(560px,calc(100vw - 24px));height:min(780px,calc(100dvh - 2
 /* Inicio: franja de cómo ganar, en coral, y el avance como protagonista en turquesa */
 .how6.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 18px;background:linear-gradient(100deg,#ff7d5c,#ffb14a);color:#2a0f06;box-shadow:0 14px 30px -20px #ff7d5c,inset 0 1px 0 #ffffff8c}.how6:hover{filter:brightness(1.06)}.how6 svg{width:26px;height:26px;flex:none}.how6 svg:last-child{width:18px;height:18px}.how6 span{flex:1}.how6 b{display:block;font-size:17px;font-weight:700;line-height:1.25}.how6 small{color:#3d1709;font-weight:500;line-height:1.3;display:block}
 .av6.hero.card{background:radial-gradient(120% 150% at 100% 0,#8dffe6 0,#2ef2c8 42%,#12c9b4 100%);color:#0d1436;box-shadow:0 26px 60px -26px #2ef2c899,inset 0 1px 0 #ffffffb3}.av6 small,.av6 .s{color:#17304a}.av6 .total b{font-size:76px}.av6 .trophy{filter:brightness(.18)}
-.av6 .ticks i{background:#0d143633;box-shadow:none}.av6 .ticks i.on{background:#0d1436}
+.av6 .score .ticks{background:#0d1436;padding:5px 7px;border-radius:11px;height:32px}.av6 .ticks i{background:#ffffff2e}.av6 .ticks i.on{background:#ffc95a;box-shadow:none}.av6 .ticks i.w{background:repeating-linear-gradient(135deg,#ffc95a 0 3px,#8a6a2c 3px 5px);box-shadow:none}
 .av6 .cd1.hot5{background:#0d1436;color:#ffc95a}.av6 .now2>*{background:#0d143617;border:0}.av6 .now2>button:hover{background:#0d143629}.av6 .orb{background:#0d1436;color:#2ef2c8;box-shadow:none}.av6 .btn{background:#0d1436;color:#fff;box-shadow:none}.av6 .btn:hover{background:#1c2558}.av6 :focus-visible{outline-color:#0d1436}
 @media(max-width:700px){.how6.card{padding:10px 14px;gap:12px}.how6 b{font-size:16px}.av6.hero.card{gap:14px}.av6 .total b{font-size:64px}}
 /* Simulador: guardar como objetivos */
@@ -229,3 +229,5 @@ dialog.chat6{width:min(560px,calc(100vw - 24px))}.chat6 .db{display:grid;gap:14p
 @media(max-width:900px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}nav button{font-size:12px}}
 @media(max-width:700px){.fab6{width:56px;height:56px;padding:0;justify-content:center;right:12px}.fab6 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fab6 svg{width:27px;height:27px}.av6 .now2 .btn{min-height:44px;padding:0 14px}}
 @media(max-width:370px){nav button{font-size:11px}}
+/* Celular: la página no se desplaza, solo el contenido. Nada queda "fijo" a la página, que es lo que Safari mueve al cerrar el teclado */
+@media(max-width:900px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:relative}.app{position:relative;height:100vh;height:100dvh;min-height:0;overflow:hidden}main{height:100%;overflow:hidden auto;overscroll-behavior:contain}.side,.fab6,.aura,.toast{position:absolute}dialog{position:absolute;inset:0;margin:auto}}

@@ -787,7 +787,10 @@ const chatForm = () => {
   const d = S.draft; if (d.kind === 'activity') { const c = Catalog.byKey(d.key); return ['activity', '', [['a-name', d.name], ...(c ? [['a-disc', c.discipline], ['a-key', c.key]] : []), ...(d.date ? [['a-date', d.date]] : []), ['a-detail', d.detail]]]; }
   const { old, m } = draftMeasure(d), v = [['m-phase', d.phase], ['m-date', d.date]]; m.readings.bia.forEach((b, i) => ['weight', 'bf', 'ffm'].forEach(k => b[k] != null && v.push([`m-${k}${i}`, b[k]]))); ['waist', 'fold'].forEach(k => m.readings[k].forEach((x, i) => v.push([`m-${k}${i}`, x]))); return ['measure', old?.id, v];
 };
-const closeDlg = () => { S.dlg = null; if (dlg.open) dlg.close(); };
+/* En el celular se desplaza solo el contenido (main), no la página: así el menú no se mueve. Safari de iOS 26 descoloca lo fijo a la página al cerrar el teclado */
+const toTop = () => { main.scrollTop = 0; scrollTo(0, 0); };
+document.addEventListener('focusout', () => setTimeout(() => { if (!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && innerWidth <= 900) scrollTo(0, 0); }, 120));
+const closeDlg = () => { S.dlg = null; if (dlg.contains(document.activeElement)) document.activeElement.blur(); if (dlg.open) dlg.close(); };
 dlg.addEventListener('cancel', e => { if (!S.me && S.status !== 'key') e.preventDefault(); }); dlg.addEventListener('close', () => { S.dlg = null; if (!S.me && S.status !== 'key') openDlg('who'); });
 let files = [];
 const nv = id => { const e = document.getElementById(id), v = e?.value.trim(); return v ? parseFloat(v.replace(',', '.')) : null; };
@@ -889,19 +892,19 @@ const SUBMIT = {
 };
 const armed = (el, t) => { if (el.dataset.arm) return true; el.dataset.arm = 1; el.textContent = t; setTimeout(() => { if (el.isConnected) { delete el.dataset.arm; } }, 5000); return false; };
 const ACT = {
-  go(v) { S.view = v; if (v === 'meta') S.meta = null; S.ma = S.mb = null; if (v === 'cuerpo') S.who = S.me; if (v === 'perfil') { S.prof = S.me; S.film = false; } closeDlg(); render(); scrollTo(0, 0); }, dlg: (n, a) => openDlg(n, a), close: closeDlg,
-  me(id) { S.me = id; S.who = id; mem.set('me', id); closeDlg(); render(); scrollTo(0, 0); welcome(); },
+  go(v) { S.view = v; if (v === 'meta') S.meta = null; S.ma = S.mb = null; if (v === 'cuerpo') S.who = S.me; if (v === 'perfil') { S.prof = S.me; S.film = false; } closeDlg(); render(); toTop(); }, dlg: (n, a) => openDlg(n, a), close: closeDlg,
+  me(id) { S.me = id; S.who = id; mem.set('me', id); closeDlg(); render(); toTop(); welcome(); },
   wmove(n) { const t = $('#wtrack'), to = S.wi + +n; if (to >= t.children.length) return ACT.wend(); t.scrollTo({ left: to * t.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
-  wend() { mem.set('intro', '1'); closeDlg(); render(); scrollTo(0, 0); }, wgo(a, b) { mem.set('intro', '1'); closeDlg(); ACT[a](b); },
-  wind(i) { document.querySelectorAll('.w5 button').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); $('#wind').textContent = WIND()[i][1]; }, who(id) { S.who = id; S.ma = S.mb = null; render(); }, prof(id) { S.view = 'perfil'; S.prof = id; S.film = false; S.pa = S.pb = S.ang = S.ma = S.mb = null; closeDlg(); render(); scrollTo(0, 0); }, mreal(v) { S.mreal = v === '1'; render(); }, playMorph(id) { const r = document.querySelector('[data-morph]'); if (!r) return; const t0 = performance.now(), go = () => { if (!r.isConnected) return; const t = Math.min(1, (performance.now() - t0) / 2200); r.value = t * 100; const q = morphPair(id); $('#mfig').innerHTML = morphFig(q, t); if (t < 1) requestAnimationFrame(go); }; go(); },
-  see(id) { S.ma = S.mb = null; S.who = id; S.view = 'cuerpo'; render(); scrollTo(0, 0); },
+  wend() { mem.set('intro', '1'); closeDlg(); render(); toTop(); }, wgo(a, b) { mem.set('intro', '1'); closeDlg(); ACT[a](b); },
+  wind(i) { document.querySelectorAll('.w5 button').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); $('#wind').textContent = WIND()[i][1]; }, who(id) { S.who = id; S.ma = S.mb = null; render(); }, prof(id) { S.view = 'perfil'; S.prof = id; S.film = false; S.pa = S.pb = S.ang = S.ma = S.mb = null; closeDlg(); render(); toTop(); }, mreal(v) { S.mreal = v === '1'; render(); }, playMorph(id) { const r = document.querySelector('[data-morph]'); if (!r) return; const t0 = performance.now(), go = () => { if (!r.isConnected) return; const t = Math.min(1, (performance.now() - t0) / 2200); r.value = t * 100; const q = morphPair(id); $('#mfig').innerHTML = morphFig(q, t); if (t < 1) requestAnimationFrame(go); }; go(); },
+  see(id) { S.ma = S.mb = null; S.who = id; S.view = 'cuerpo'; render(); toTop(); },
   bodyMode(v) { S.bodyMode = v; render(); }, metric(v) { S.metric = v; render(); }, cmp(v) { S.cmp = v; render(); }, filter(v) { S.filter = v; render(); }, tab(v) { S.tab = v; render(); }, lvl(v) { S.lvl = v; render(); }, guideOf(v) { S.guide = v; render(); }, simTab(v) { S.simTab = v; render(); }, side(v) { S.side = v; render(); }, zone(v) { S.zone = v; render(); },
   reg() { S.tab = 'registro'; S.filter = 'todos'; ACT.go('retos'); }, level(n) { S.lvl = n; ACT.guide(); },
   guide() { S.tab = 'guia'; S.guide = S.me; ACT.go('retos'); }, simSport() { S.simTab = 'deporte'; ACT.go('simular'); },
   simAdd(k) { S.wz = { d: Catalog.byKey(k).discipline, key: k }; ACT.simSport(); },
   wzD(i) { S.wz = { d: Catalog.disciplines[i].name }; simDraw(); }, wzK(k) { S.wz.key = k; simDraw(); }, wzR(r) { sim.ev.push({ key: S.wz.key, r }); S.wz = { done: true }; simDraw(); }, wzNew() { S.wz = null; simDraw(); }, wzBack() { S.wz = S.wz.key ? { d: S.wz.d } : null; simDraw(); },
   propose(k) { openDlg('activity', undefined, [['a-disc', Catalog.byKey(k).discipline], ['a-key', k]]); },
-  conoce(k) { S.part = k; S.view = 'conoce'; mem.set('intro', '1'); closeDlg(); render(); scrollTo(0, 0); },
+  conoce(k) { S.part = k; S.view = 'conoce'; mem.set('intro', '1'); closeDlg(); render(); toTop(); },
   vote: (r, y, el) => busy(el, async () => { await put('votes', `${r}_${S.me}`, { rule: r, pid: S.me, yes: y === '1', at: Date.now() }); log(`votó ${y === '1' ? 'sí' : 'no'} a "${Rules.PROPOSALS.find(p => p.id === r).title}"`); }),
   appr: (id, y, el) => busy(el, async () => { const a = raw.activities.find(x => x.id === id); await put('approvals', `${id}_${S.me}`, { aid: id, pid: S.me, rev: a.rev, yes: y === '1', date: today(), at: Date.now() }); log(`${y === '1' ? 'aprobó' : 'rechazó'} ${a.name}`); }),
   apprAll: (id, _, el) => busy(el, async () => { const i = ROSTER.findIndex(x => x.id === S.me), l = eventOf(id).filter(a => a.st.k === 'propuesta' && !a.st.votes[i]); for (const a of l) await put('approvals', `${a.id}_${S.me}`, { aid: a.id, pid: S.me, rev: a.rev, yes: true, date: today(), at: Date.now() }); log(`aprobó ${l[0].name} de ${l.map(a => person(a.pid).name).join(', ')}`); toast('Aprobado'); }),
@@ -993,7 +996,7 @@ const made = setupCode(), box = (id, t, ac) => `<label class="w">${t}<input id="
   welcome();
   const N = todo(S.me).length, v = VIEWS[S.view](), warn = { loading: 'Cargando los datos…', slow: 'Los datos tardan en llegar. Lo que ves puede estar desactualizado.', error: 'Se perdió la conexión con los datos. Vuelve a abrir la app.', offline: 'Sin conexión. Lo que ves puede estar desactualizado.' }[S.status];
   main.innerHTML = `<div class="top"><div><svg class="logo" viewBox="0 0 786 106" role="img" aria-label="ASCEND"><use href="#logo" width="786" height="106"/></svg><h1>${v.title}</h1><p class="s" style="margin-top:6px">${v.sub}</p></div>${v.act || ''}<div class="tools"><button class="x bell" data-act="dlg:notes" aria-label="Notificaciones: ${N} pendientes">${ic('bell')}${N ? `<i class="num">${N}</i>` : ''}</button><button class="mebtn" data-act="go:perfil" aria-label="Tu perfil">${av(person(S.me))}${person(S.me).photo ? '' : `<i>${ic('cam')}</i>`}</button></div></div>${warn ? `<p class="note" style="margin-bottom:16px">${warn}</p>` : ''}${store?.mode === 'local' && S.view === 'inicio' ? '<p class="note" style="margin-bottom:16px">Modo local: lo que registres queda solo en este navegador.</p>' : ''}<div class="grid">${v.html}</div>`;
-  if (!$('#fab')) document.body.insertAdjacentHTML('beforeend', `<button id="fab" class="fab6" data-act="dlg:chat">${ic('chat')}<span>Asistente</span></button>`);
+  if (!$('#fab')) main.insertAdjacentHTML('afterend', `<button id="fab" class="fab6" data-act="dlg:chat">${ic('chat')}<span>Asistente</span></button>`);
   v.after?.(); charts(); main.querySelectorAll('.chips').forEach(c => { const b = c.querySelector('[aria-pressed=true]'); if (b && c.scrollWidth > c.clientWidth) c.scrollLeft = b.offsetLeft - c.offsetLeft - 40; });
 }
 main.addEventListener('pointermove', e => { const c = e.target.closest('.card,.tile'); if (!c || e.pointerType === 'touch') return; const r = c.getBoundingClientRect(); c.style.setProperty('--x', e.clientX - r.left + 'px'); c.style.setProperty('--y', e.clientY - r.top + 'px'); });
